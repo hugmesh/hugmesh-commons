@@ -25,6 +25,12 @@ class-by-class diff found the gateway's copies carry methods this library lacks 
 `domainForHost`). The commons dependency makes the shared types available to the
 gateway for future use, not current use.
 
+Drift between those copies and this library is caught in the gateway, not here: the
+gateway's `CommonsParityContractTest` (hugmesh/hugmesh-gateway#107) runs the same
+tokens and issuer settings through both and fails when `CasdoorAuthorities`,
+`DomainRegistry` or the MFA freshness check stop giving the same answers. It runs on
+every gateway PR and on each commons version bump there.
+
 ```mermaid
 flowchart TB
     commons["hugmesh-commons\n(this library)\nsecurity · tenancy · web"]
@@ -299,7 +305,9 @@ touches this library.
 
 - **SSO end-to-end live + e2e.** The native-login model is built (see [Current
   State](#current-state) for why the gateway keeps vendored copies rather than using
-  this library's). The proof against a running cluster is not finished.
+  this library's). The gateway's copies of `CasdoorAuthorities` and `DomainRegistry`
+  are pinned to this library's behaviour by a contract test in the gateway
+  (hugmesh/hugmesh-gateway#107). The proof against a running cluster is not finished.
 - **MFA** (WebAuthn + TOTP + recovery, per-role defaults, step-up). Builds directly on
   the `MFA_SATISFIED` stamp derivation (behaviour 7) and the reserved-prefix guard
   already in this library. Per-role defaults and the step-up decision are in
